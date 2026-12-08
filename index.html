@@ -1,246 +1,747 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Heron Engine – a lightweight 3D game engine in C++20</title>
-<meta name="description" content="Heron Engine is a lightweight 3D game engine and studio toolset with a Qt 6 editor, Lua and C++ scripting, Box3D physics and an MCP bridge for AI agents.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke-width='4'%3E%3Cpath d='M5 4v24M5 16h9M14 6h13M14 26h13M14 16h8' stroke='%2327423A'/%3E%3Cpath d='M14 4v24' stroke='%23E3A81C'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --fog:#DDE7E8; --mist:#EEF3F3; --water:#B7CBD0; --reed:#27423A; --slate:#58798A;
-  --beak:#E3A81C; --ink:#14252B; --ink-2:#41565D;
-  --display:'Anybody','Arial Narrow',Impact,sans-serif;
-  --body:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --code:ui-monospace,'Cascadia Code',Consolas,Menlo,monospace;
-}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background:var(--fog);color:var(--ink);font:400 1.0625rem/1.6 var(--body);-webkit-font-smoothing:antialiased}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--beak);outline-offset:3px}
-.wrap{max-width:1160px;margin:0 auto;padding:0 clamp(1.25rem,4vw,2.5rem)}
-h1,h2,h3{font-family:var(--display);font-stretch:62%;font-weight:700;line-height:.98;letter-spacing:-.005em}
-h2{font-size:clamp(2.4rem,5.5vw,4rem);max-width:14ch}
-h3{font-size:1.6rem;font-stretch:75%;line-height:1.05}
-p{max-width:62ch}
 
-/* nav */
-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem 0}
-.mark{display:flex;align-items:center;gap:.6rem;font:700 1.5rem/1 var(--display);font-stretch:70%;text-decoration:none}
-.mark svg{width:30px;height:30px}
-nav ul{display:flex;gap:1.75rem;list-style:none;padding:0}
-nav ul a{text-decoration:none;font-weight:500;font-size:.95rem;color:var(--ink-2)}
-nav ul a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:.55rem;padding:.8rem 1.25rem;border-radius:999px;font:600 .975rem/1 var(--body);text-decoration:none;border:2px solid var(--ink);transition:transform .15s,background .15s}
-.btn svg{width:18px;height:18px;flex:none}
-.btn-star{background:var(--beak)}
-.btn-star:hover{transform:translateY(-2px)}
-.btn-ghost:hover{background:var(--mist)}
-.count{font-variant-numeric:tabular-nums;padding-left:.55rem;margin-left:.1rem;border-left:2px solid var(--ink)}
-.count:empty{display:none}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heron Engine – a lightweight 3D game engine in C++20</title>
+  <meta name="description"
+    content="Heron Engine is a lightweight 3D game engine and studio toolset with a Qt 6 editor, Lua and C++ scripting, Box3D physics and an MCP bridge for AI agents.">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke-width='4'%3E%3Cpath d='M5 4v24M5 16h9M14 6h13M14 26h13M14 16h8' stroke='%2327423A'/%3E%3Cpath d='M14 4v24' stroke='%23E3A81C'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..800&family=Public+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6847959811611082"
+    crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --fog: #DDE7E8;
+      --mist: #EEF3F3;
+      --water: #B7CBD0;
+      --reed: #27423A;
+      --slate: #58798A;
+      --beak: #E3A81C;
+      --ink: #14252B;
+      --ink-2: #41565D;
+      --display: 'Anybody', 'Arial Narrow', Impact, sans-serif;
+      --body: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --code: ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace;
+    }
 
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center;padding:clamp(2rem,6vw,4.5rem) 0 clamp(3rem,7vw,6rem)}
-h1{font-size:clamp(3.4rem,8.2vw,6.6rem);font-stretch:58%}
-.hero p.lede{margin:1.5rem 0 2rem;font-size:1.2rem;color:var(--ink-2)}
-.cta{display:flex;flex-wrap:wrap;gap:.75rem}
-.fine{margin-top:1.1rem;font-size:.9rem;color:var(--ink-2)}
-.viewport{position:relative;border:2px solid var(--ink);border-radius:14px;background:var(--mist);overflow:hidden;box-shadow:10px 10px 0 var(--reed)}
-canvas{display:block;width:100%;aspect-ratio:16/11}
+    * {
+      box-sizing: border-box;
+      margin: 0
+    }
 
-/* parts */
-section{padding:clamp(3.5rem,8vw,6.5rem) 0}
-.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2rem 4rem;align-items:end;margin-bottom:3rem}
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
-.part{padding:1.5rem 1.4rem 1.6rem;border-top:6px solid var(--slate);background:var(--mist)}
-.part:nth-child(2){border-color:var(--reed)}
-.part:nth-child(3){border-color:var(--beak)}
-.part:nth-child(4){border-color:var(--ink)}
-.part code{display:block;font:500 .82rem/1.2 var(--code);color:var(--ink-2);margin-bottom:.9rem}
-.part p{font-size:.97rem;margin-top:.6rem}
-.flowline{margin-top:1rem;font-size:.95rem;color:var(--ink-2)}
+    html {
+      scroll-behavior: smooth
+    }
 
-/* features */
-.features{background:var(--mist)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:1rem 4rem;padding:2.25rem 0;border-top:2px solid var(--ink)}
-.row:last-child{border-bottom:2px solid var(--ink)}
-.row ul{list-style:none;padding:0;display:grid;gap:.7rem}
-.row li{padding-left:1.4rem;position:relative}
-.row li::before{content:"";position:absolute;left:0;top:.68em;width:.7rem;height:2px;background:var(--slate)}
-.row li b{font-weight:600}
-kbd{font:500 .82em var(--code);background:var(--fog);border:1px solid var(--water);border-bottom-width:2px;border-radius:4px;padding:.05em .4em}
+    body {
+      background: var(--fog);
+      color: var(--ink);
+      font: 400 1.0625rem/1.6 var(--body);
+      -webkit-font-smoothing: antialiased
+    }
 
-/* scripting */
-.tabs{display:flex;gap:.4rem;margin-bottom:-2px;position:relative;z-index:1}
-.tab{font:500 .88rem/1 var(--code);padding:.7rem 1rem;border:2px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0;background:var(--water);color:var(--ink);cursor:pointer}
-.tab[aria-selected="true"]{background:var(--reed);color:var(--mist)}
-pre{margin:0;padding:1.4rem 1.5rem;background:var(--reed);color:#E4EEE9;border:2px solid var(--ink);border-radius:0 12px 12px 12px;overflow-x:auto;font:400 .92rem/1.7 var(--code);tab-size:2}
-pre .c{color:#93B3A6}pre .k{color:var(--beak)}
-.codeside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:2rem 4rem;align-items:start}
-.codeside ul{list-style:none;padding:0;margin-top:1.5rem;display:grid;gap:.6rem;font-size:.97rem;color:var(--ink-2)}
+    a {
+      color: inherit
+    }
 
-/* MCP */
-.agent{background:var(--reed);color:var(--mist)}
-.agent .intro p{color:#C5D6CF}
-.agent h2{color:var(--mist)}
-.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem 1.5rem}
-.groups h3{font-size:1.25rem;font-stretch:85%;margin-bottom:.8rem;color:var(--beak)}
-.groups ul{list-style:none;padding:0;display:grid;gap:.45rem}
-.groups li{font:400 .85rem/1.35 var(--code);color:#D6E4DE;word-break:break-word}
-.endpoint{margin-top:3rem;font:500 .95rem/1.5 var(--code);color:var(--mist);border-left:4px solid var(--beak);padding-left:1rem}
+    :focus-visible {
+      outline: 3px solid var(--beak);
+      outline-offset: 3px
+    }
 
-/* showcase */
-.rally{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2rem 4rem;align-items:center}
-.stats{display:grid;gap:0}
-.stats div{display:flex;justify-content:space-between;gap:1rem;padding:1rem 0;border-top:2px solid var(--ink);font-size:.98rem}
-.stats div:last-child{border-bottom:2px solid var(--ink)}
-.stats span:first-child{font-weight:600}
-.stats span:last-child{color:var(--ink-2);text-align:right}
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 clamp(1.25rem, 4vw, 2.5rem)
+    }
 
-/* build */
-.build{background:var(--mist)}
-.cmdwrap{position:relative}
-.copy{position:absolute;top:.7rem;right:.7rem;font:600 .8rem/1 var(--body);padding:.5rem .8rem;border-radius:6px;border:0;background:var(--beak);color:var(--ink);cursor:pointer}
-.cmdwrap pre{border-radius:12px;padding-right:5.5rem}
-.req{margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:.5rem}
-.req span{padding:.35rem .8rem;border:2px solid var(--ink);border-radius:999px;font-size:.88rem;font-weight:500}
+    h1,
+    h2,
+    h3 {
+      font-family: var(--display);
+      font-stretch: 62%;
+      font-weight: 700;
+      line-height: .98;
+      letter-spacing: -.005em
+    }
 
-/* footer cta */
-.final{background:var(--beak);padding:clamp(3.5rem,8vw,6rem) 0}
-.final .wrap{display:flex;flex-wrap:wrap;gap:2rem 3rem;align-items:end;justify-content:space-between}
-.final h2{max-width:12ch}
-.final .btn-star{background:var(--ink);color:var(--mist)}
-.final .btn-ghost{background:transparent}
-footer{padding:1.75rem 0;font-size:.92rem;color:var(--ink-2)}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem}
+    h2 {
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      max-width: 14ch
+    }
 
-@media (max-width:900px){
-  .hero,.intro,.row,.codeside,.rally{grid-template-columns:1fr}
-  .flow{grid-template-columns:1fr 1fr}
-  .groups{grid-template-columns:1fr 1fr}
-  nav ul{display:none}
-}
-@media (max-width:520px){.flow,.groups{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
-</style>
+    h3 {
+      font-size: 1.6rem;
+      font-stretch: 75%;
+      line-height: 1.05
+    }
+
+    p {
+      max-width: 62ch
+    }
+
+    /* nav */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem 0
+    }
+
+    .mark {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font: 700 1.5rem/1 var(--display);
+      font-stretch: 70%;
+      text-decoration: none
+    }
+
+    .mark svg {
+      width: 30px;
+      height: 30px
+    }
+
+    nav ul {
+      display: flex;
+      gap: 1.75rem;
+      list-style: none;
+      padding: 0
+    }
+
+    nav ul a {
+      text-decoration: none;
+      font-weight: 500;
+      font-size: .95rem;
+      color: var(--ink-2)
+    }
+
+    nav ul a:hover {
+      color: var(--ink)
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .8rem 1.25rem;
+      border-radius: 999px;
+      font: 600 .975rem/1 var(--body);
+      text-decoration: none;
+      border: 2px solid var(--ink);
+      transition: transform .15s, background .15s
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex: none
+    }
+
+    .btn-star {
+      background: var(--beak)
+    }
+
+    .btn-star:hover {
+      transform: translateY(-2px)
+    }
+
+    .btn-ghost:hover {
+      background: var(--mist)
+    }
+
+    .count {
+      font-variant-numeric: tabular-nums;
+      padding-left: .55rem;
+      margin-left: .1rem;
+      border-left: 2px solid var(--ink)
+    }
+
+    .count:empty {
+      display: none
+    }
+
+    /* hero */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+      align-items: center;
+      padding: clamp(2rem, 6vw, 4.5rem) 0 clamp(3rem, 7vw, 6rem)
+    }
+
+    h1 {
+      font-size: clamp(3.4rem, 8.2vw, 6.6rem);
+      font-stretch: 58%
+    }
+
+    .hero p.lede {
+      margin: 1.5rem 0 2rem;
+      font-size: 1.2rem;
+      color: var(--ink-2)
+    }
+
+    .cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem
+    }
+
+    .fine {
+      margin-top: 1.1rem;
+      font-size: .9rem;
+      color: var(--ink-2)
+    }
+
+    .viewport {
+      position: relative;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      background: var(--mist);
+      overflow: hidden;
+      box-shadow: 10px 10px 0 var(--reed)
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/11
+    }
+
+    /* parts */
+    section {
+      padding: clamp(3.5rem, 8vw, 6.5rem) 0
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: 2rem 4rem;
+      align-items: end;
+      margin-bottom: 3rem
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0
+    }
+
+    .part {
+      padding: 1.5rem 1.4rem 1.6rem;
+      border-top: 6px solid var(--slate);
+      background: var(--mist)
+    }
+
+    .part:nth-child(2) {
+      border-color: var(--reed)
+    }
+
+    .part:nth-child(3) {
+      border-color: var(--beak)
+    }
+
+    .part:nth-child(4) {
+      border-color: var(--ink)
+    }
+
+    .part code {
+      display: block;
+      font: 500 .82rem/1.2 var(--code);
+      color: var(--ink-2);
+      margin-bottom: .9rem
+    }
+
+    .part p {
+      font-size: .97rem;
+      margin-top: .6rem
+    }
+
+    .flowline {
+      margin-top: 1rem;
+      font-size: .95rem;
+      color: var(--ink-2)
+    }
+
+    /* features */
+    .features {
+      background: var(--mist)
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      gap: 1rem 4rem;
+      padding: 2.25rem 0;
+      border-top: 2px solid var(--ink)
+    }
+
+    .row:last-child {
+      border-bottom: 2px solid var(--ink)
+    }
+
+    .row ul {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: .7rem
+    }
+
+    .row li {
+      padding-left: 1.4rem;
+      position: relative
+    }
+
+    .row li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .68em;
+      width: .7rem;
+      height: 2px;
+      background: var(--slate)
+    }
+
+    .row li b {
+      font-weight: 600
+    }
+
+    kbd {
+      font: 500 .82em var(--code);
+      background: var(--fog);
+      border: 1px solid var(--water);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: .05em .4em
+    }
+
+    /* scripting */
+    .tabs {
+      display: flex;
+      gap: .4rem;
+      margin-bottom: -2px;
+      position: relative;
+      z-index: 1
+    }
+
+    .tab {
+      font: 500 .88rem/1 var(--code);
+      padding: .7rem 1rem;
+      border: 2px solid var(--ink);
+      border-bottom: 0;
+      border-radius: 10px 10px 0 0;
+      background: var(--water);
+      color: var(--ink);
+      cursor: pointer
+    }
+
+    .tab[aria-selected="true"] {
+      background: var(--reed);
+      color: var(--mist)
+    }
+
+    pre {
+      margin: 0;
+      padding: 1.4rem 1.5rem;
+      background: var(--reed);
+      color: #E4EEE9;
+      border: 2px solid var(--ink);
+      border-radius: 0 12px 12px 12px;
+      overflow-x: auto;
+      font: 400 .92rem/1.7 var(--code);
+      tab-size: 2
+    }
+
+    pre .c {
+      color: #93B3A6
+    }
+
+    pre .k {
+      color: var(--beak)
+    }
+
+    .codeside {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 2rem 4rem;
+      align-items: start
+    }
+
+    .codeside ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 1.5rem;
+      display: grid;
+      gap: .6rem;
+      font-size: .97rem;
+      color: var(--ink-2)
+    }
+
+    /* MCP */
+    .agent {
+      background: var(--reed);
+      color: var(--mist)
+    }
+
+    .agent .intro p {
+      color: #C5D6CF
+    }
+
+    .agent h2 {
+      color: var(--mist)
+    }
+
+    .groups {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem 1.5rem
+    }
+
+    .groups h3 {
+      font-size: 1.25rem;
+      font-stretch: 85%;
+      margin-bottom: .8rem;
+      color: var(--beak)
+    }
+
+    .groups ul {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: .45rem
+    }
+
+    .groups li {
+      font: 400 .85rem/1.35 var(--code);
+      color: #D6E4DE;
+      word-break: break-word
+    }
+
+    .endpoint {
+      margin-top: 3rem;
+      font: 500 .95rem/1.5 var(--code);
+      color: var(--mist);
+      border-left: 4px solid var(--beak);
+      padding-left: 1rem
+    }
+
+    /* showcase */
+    .rally {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 2rem 4rem;
+      align-items: center
+    }
+
+    .stats {
+      display: grid;
+      gap: 0
+    }
+
+    .stats div {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-top: 2px solid var(--ink);
+      font-size: .98rem
+    }
+
+    .stats div:last-child {
+      border-bottom: 2px solid var(--ink)
+    }
+
+    .stats span:first-child {
+      font-weight: 600
+    }
+
+    .stats span:last-child {
+      color: var(--ink-2);
+      text-align: right
+    }
+
+    /* build */
+    .build {
+      background: var(--mist)
+    }
+
+    .cmdwrap {
+      position: relative
+    }
+
+    .copy {
+      position: absolute;
+      top: .7rem;
+      right: .7rem;
+      font: 600 .8rem/1 var(--body);
+      padding: .5rem .8rem;
+      border-radius: 6px;
+      border: 0;
+      background: var(--beak);
+      color: var(--ink);
+      cursor: pointer
+    }
+
+    .cmdwrap pre {
+      border-radius: 12px;
+      padding-right: 5.5rem
+    }
+
+    .req {
+      margin-top: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem
+    }
+
+    .req span {
+      padding: .35rem .8rem;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: .88rem;
+      font-weight: 500
+    }
+
+    /* footer cta */
+    .final {
+      background: var(--beak);
+      padding: clamp(3.5rem, 8vw, 6rem) 0
+    }
+
+    .final .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem 3rem;
+      align-items: end;
+      justify-content: space-between
+    }
+
+    .final h2 {
+      max-width: 12ch
+    }
+
+    .final .btn-star {
+      background: var(--ink);
+      color: var(--mist)
+    }
+
+    .final .btn-ghost {
+      background: transparent
+    }
+
+    footer {
+      padding: 1.75rem 0;
+      font-size: .92rem;
+      color: var(--ink-2)
+    }
+
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .75rem
+    }
+
+    @media (max-width:900px) {
+
+      .hero,
+      .intro,
+      .row,
+      .codeside,
+      .rally {
+        grid-template-columns: 1fr
+      }
+
+      .flow {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .groups {
+        grid-template-columns: 1fr 1fr
+      }
+
+      nav ul {
+        display: none
+      }
+    }
+
+    @media (max-width:520px) {
+
+      .flow,
+      .groups {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      html {
+        scroll-behavior: auto
+      }
+
+      .btn {
+        transition: none
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="wrap">
-  <nav aria-label="Main">
-    <a class="mark" href="#top" aria-label="Heron Engine home">
-      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-width="4"><path d="M5 4v24M5 16h9M14 6h13M14 26h13" stroke="#27423A"/><path d="M14 16h8" stroke="#27423A"/><path d="M14 4v24" stroke="#E3A81C"/></svg>
-      Heron Engine
-    </a>
-    <ul>
-      <li><a href="#parts">Tools</a></li>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#scripting">Scripting</a></li>
-      <li><a href="#agents">AI agents</a></li>
-      <li><a href="#build">Build</a></li>
-    </ul>
-    <a class="btn btn-star" href="https://github.com/Hello-Mirage/Heron-Engine" target="_blank" rel="noopener" data-star>
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"/></svg>
-      Star on GitHub<span class="count" data-count></span>
-    </a>
-  </nav>
-
-  <header class="hero" id="top">
-    <div>
-      <h1>Build 3D games with an engine you can read.</h1>
-      <p class="lede">Heron Engine is a lightweight 3D engine and studio toolset written in C++20. Make a project, edit the scene, script it in Lua or C++, and export a standalone game.</p>
-      <div class="cta">
-        <a class="btn btn-star" href="https://github.com/Hello-Mirage/Heron-Engine" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"/></svg>
-          Star on GitHub<span class="count" data-count></span>
-        </a>
-        <a class="btn btn-ghost" href="#build">Build from source</a>
-      </div>
-      <p class="fine">Free and open source under GPL-3.0. Windows 10/11 (x64).</p>
-    </div>
-    <figure class="viewport" aria-label="Animated wireframe terrain">
-      <canvas id="vp" width="960" height="660"></canvas>
-    </figure>
-  </header>
-</div>
-
-<section id="parts">
   <div class="wrap">
-    <div class="intro">
-      <h2>Four tools, one workflow</h2>
-      <p>Pick a template in the hub, build the scene in the editor, and ship it with the runtime. All three sit on the same engine library.</p>
-    </div>
-    <div class="flow">
-      <div class="part"><code>HeronLauncher</code><h3>Project Hub</h3><p>Open recent projects or start from Off-Road Rally, 3D Terrain, Physics Sandbox or a blank 3D scene.</p></div>
-      <div class="part"><code>HeronEditor</code><h3>Studio Editor</h3><p>A Qt 6 editor with hierarchy, inspector, content browser, terrain tools and Play/Stop.</p></div>
-      <div class="part"><code>HeronRuntime</code><h3>Standalone Player</h3><p>Export a build with the executable, DLLs, assets and config packed together.</p></div>
-      <div class="part"><code>Heron</code><h3>Engine Library</h3><p>ECS, OpenGL and Vulkan rendering, physics, audio, UI, scripting and YAML scenes.</p></div>
-    </div>
-    <p class="flowline">Hub to Editor to Runtime: the first three tools follow the order you use them in.</p>
-  </div>
-</section>
+    <nav aria-label="Main">
+      <a class="mark" href="#top" aria-label="Heron Engine home">
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-width="4">
+          <path d="M5 4v24M5 16h9M14 6h13M14 26h13" stroke="#27423A" />
+          <path d="M14 16h8" stroke="#27423A" />
+          <path d="M14 4v24" stroke="#E3A81C" />
+        </svg>
+        Heron Engine
+      </a>
+      <ul>
+        <li><a href="#parts">Tools</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#scripting">Scripting</a></li>
+        <li><a href="#agents">AI agents</a></li>
+        <li><a href="#build">Build</a></li>
+      </ul>
+      <a class="btn btn-star" href="https://github.com/Hello-Mirage/Heron-Engine" target="_blank" rel="noopener"
+        data-star>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z" />
+        </svg>
+        Star on GitHub<span class="count" data-count></span>
+      </a>
+    </nav>
 
-<section class="features" id="features">
-  <div class="wrap">
-    <div class="intro"><h2>What’s in the box</h2><p>Everything for a first playable is built in, and the scene files are plain YAML you can diff.</p></div>
-
-    <div class="row">
-      <h3>Editor</h3>
-      <ul>
-        <li><b>Undo and redo</b> (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd>) across gizmo edits, inspector changes, terrain strokes and hierarchy changes.</li>
-        <li><b>Viewport camera:</b> orbit, pan, zoom and fly, plus <kbd>F</kbd> to focus and Perspective, Top, Front and Right presets.</li>
-        <li><b>Hierarchy and inspector</b> with search, drag-and-drop parenting, prefabs and one Add Component menu.</li>
-        <li><b>Play with <kbd>F5</kbd>,</b> stop with <kbd>Shift</kbd>+<kbd>F5</kbd>, and see the EDIT or PLAYING badge at all times.</li>
-      </ul>
-    </div>
-    <div class="row">
-      <h3>Terrain</h3>
-      <ul>
-        <li><b>Sculpt</b> with Raise, Lower, Flatten and Smooth brushes.</li>
-        <li><b>Paint</b> up to four texture layers on a splatmap.</li>
-        <li><b>Grow grass:</b> paint instanced, wind-animated blades.</li>
-      </ul>
-    </div>
-    <div class="row">
-      <h3>Rendering</h3>
-      <ul>
-        <li>OpenGL and Vulkan behind one render abstraction.</li>
-        <li>Directional shadow maps and cubemap skyboxes.</li>
-        <li>Cube, plane, cylinder and sphere primitives, plus <code>.obj</code> models with alpha cutout.</li>
-        <li>Additive and alpha particle emitters.</li>
-      </ul>
-    </div>
-    <div class="row">
-      <h3>Physics and audio</h3>
-      <ul>
-        <li><b>Box3D</b> rigid bodies with box, sphere and capsule colliders, terrain heightfields, triggers and raycasts.</li>
-        <li><b>miniaudio</b> playback with spatial 3D sound, multi-track playlists and Play, Shuffle and Loop.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section id="scripting">
-  <div class="wrap codeside">
-    <div>
-      <h2>Script in Lua or C++</h2>
-      <p style="margin-top:1.25rem">Attach a Lua 5.4 script to any entity, or write native C++ and hot-reload it without restarting the editor.</p>
-      <ul>
-        <li>Lua callbacks: <code>OnCreate</code>, <code>OnUpdate</code>, <code>OnCollisionEnter/Exit</code> and <code>OnTriggerEnter/Exit</code>.</li>
-        <li>Lua APIs for Transform, Physics, Input, Scene, Audio, Particles, UI, Game, Save, Time and Log.</li>
-        <li>Press <kbd>Ctrl</kbd>+<kbd>B</kbd> or Compile to rebuild C++ scripts live.</li>
-      </ul>
-    </div>
-    <div>
-      <div class="tabs" role="tablist" aria-label="Scripting language">
-        <button class="tab" role="tab" id="t-lua" aria-selected="true" aria-controls="p-lua">car_controller.lua</button>
-        <button class="tab" role="tab" id="t-cpp" aria-selected="false" aria-controls="p-cpp">Spinner.cpp</button>
+    <header class="hero" id="top">
+      <div>
+        <h1>Build 3D games with an engine you can read.</h1>
+        <p class="lede">Heron Engine is a lightweight 3D engine and studio toolset written in C++20. Make a project,
+          edit the scene, script it in Lua or C++, and export a standalone game.</p>
+        <div class="cta">
+          <a class="btn btn-star" href="https://github.com/Hello-Mirage/Heron-Engine" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z" />
+            </svg>
+            Star on GitHub<span class="count" data-count></span>
+          </a>
+          <a class="btn btn-ghost" href="#build">Build from source</a>
+        </div>
+        <p class="fine">Free and open source under GPL-3.0. Windows 10/11 (x64).</p>
       </div>
-      <div id="p-lua" role="tabpanel" aria-labelledby="t-lua"><pre><code><span class="c">-- attached with a LuaScriptComponent</span>
+      <figure class="viewport" aria-label="Animated wireframe terrain">
+        <canvas id="vp" width="960" height="660"></canvas>
+      </figure>
+    </header>
+  </div>
+
+  <section id="parts">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Four tools, one workflow</h2>
+        <p>Pick a template in the hub, build the scene in the editor, and ship it with the runtime. All three sit on the
+          same engine library.</p>
+      </div>
+      <div class="flow">
+        <div class="part"><code>HeronLauncher</code>
+          <h3>Project Hub</h3>
+          <p>Open recent projects or start from Off-Road Rally, 3D Terrain, Physics Sandbox or a blank 3D scene.</p>
+        </div>
+        <div class="part"><code>HeronEditor</code>
+          <h3>Studio Editor</h3>
+          <p>A Qt 6 editor with hierarchy, inspector, content browser, terrain tools and Play/Stop.</p>
+        </div>
+        <div class="part"><code>HeronRuntime</code>
+          <h3>Standalone Player</h3>
+          <p>Export a build with the executable, DLLs, assets and config packed together.</p>
+        </div>
+        <div class="part"><code>Heron</code>
+          <h3>Engine Library</h3>
+          <p>ECS, OpenGL and Vulkan rendering, physics, audio, UI, scripting and YAML scenes.</p>
+        </div>
+      </div>
+      <p class="flowline">Hub to Editor to Runtime: the first three tools follow the order you use them in.</p>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="intro">
+        <h2>What’s in the box</h2>
+        <p>Everything for a first playable is built in, and the scene files are plain YAML you can diff.</p>
+      </div>
+
+      <div class="row">
+        <h3>Editor</h3>
+        <ul>
+          <li><b>Undo and redo</b> (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd>) across gizmo edits, inspector changes,
+            terrain strokes and hierarchy changes.</li>
+          <li><b>Viewport camera:</b> orbit, pan, zoom and fly, plus <kbd>F</kbd> to focus and Perspective, Top, Front
+            and Right presets.</li>
+          <li><b>Hierarchy and inspector</b> with search, drag-and-drop parenting, prefabs and one Add Component menu.
+          </li>
+          <li><b>Play with <kbd>F5</kbd>,</b> stop with <kbd>Shift</kbd>+<kbd>F5</kbd>, and see the EDIT or PLAYING
+            badge at all times.</li>
+        </ul>
+      </div>
+      <div class="row">
+        <h3>Terrain</h3>
+        <ul>
+          <li><b>Sculpt</b> with Raise, Lower, Flatten and Smooth brushes.</li>
+          <li><b>Paint</b> up to four texture layers on a splatmap.</li>
+          <li><b>Grow grass:</b> paint instanced, wind-animated blades.</li>
+        </ul>
+      </div>
+      <div class="row">
+        <h3>Rendering</h3>
+        <ul>
+          <li>OpenGL and Vulkan behind one render abstraction.</li>
+          <li>Directional shadow maps and cubemap skyboxes.</li>
+          <li>Cube, plane, cylinder and sphere primitives, plus <code>.obj</code> models with alpha cutout.</li>
+          <li>Additive and alpha particle emitters.</li>
+        </ul>
+      </div>
+      <div class="row">
+        <h3>Physics and audio</h3>
+        <ul>
+          <li><b>Box3D</b> rigid bodies with box, sphere and capsule colliders, terrain heightfields, triggers and
+            raycasts.</li>
+          <li><b>miniaudio</b> playback with spatial 3D sound, multi-track playlists and Play, Shuffle and Loop.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="scripting">
+    <div class="wrap codeside">
+      <div>
+        <h2>Script in Lua or C++</h2>
+        <p style="margin-top:1.25rem">Attach a Lua 5.4 script to any entity, or write native C++ and hot-reload it
+          without restarting the editor.</p>
+        <ul>
+          <li>Lua callbacks: <code>OnCreate</code>, <code>OnUpdate</code>, <code>OnCollisionEnter/Exit</code> and
+            <code>OnTriggerEnter/Exit</code>.</li>
+          <li>Lua APIs for Transform, Physics, Input, Scene, Audio, Particles, UI, Game, Save, Time and Log.</li>
+          <li>Press <kbd>Ctrl</kbd>+<kbd>B</kbd> or Compile to rebuild C++ scripts live.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="tabs" role="tablist" aria-label="Scripting language">
+          <button class="tab" role="tab" id="t-lua" aria-selected="true"
+            aria-controls="p-lua">car_controller.lua</button>
+          <button class="tab" role="tab" id="t-cpp" aria-selected="false" aria-controls="p-cpp">Spinner.cpp</button>
+        </div>
+        <div id="p-lua" role="tabpanel" aria-labelledby="t-lua">
+          <pre><code><span class="c">-- attached with a LuaScriptComponent</span>
 <span class="k">function</span> OnCreate()
   <span class="c">-- runs once when the entity starts</span>
 <span class="k">end</span>
@@ -251,58 +752,99 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75re
 
 <span class="k">function</span> OnTriggerEnter(other)
   <span class="c">-- boost pads, checkpoints, pickups</span>
-<span class="k">end</span></code></pre></div>
-      <div id="p-cpp" role="tabpanel" aria-labelledby="t-cpp" hidden><pre><code><span class="c">// GameProject/Spinner.cpp</span>
+<span class="k">end</span></code></pre>
+        </div>
+        <div id="p-cpp" role="tabpanel" aria-labelledby="t-cpp" hidden>
+          <pre><code><span class="c">// GameProject/Spinner.cpp</span>
 <span class="k">class</span> Spinner : <span class="k">public</span> Heron::ScriptableEntity {
   <span class="c">// override the lifecycle callbacks you need</span>
 };
 
 HERON_REGISTER_SCRIPT(Spinner)
-<span class="c">// Ctrl+B compiles and hot-reloads GameProject.dll</span></code></pre></div>
+<span class="c">// Ctrl+B compiles and hot-reloads GameProject.dll</span></code></pre>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="agent" id="agents">
-  <div class="wrap">
-    <div class="intro">
-      <h2>Let an AI agent build with you</h2>
-      <p>The editor runs a local bridge, and a zero-dependency Node.js MCP server exposes 19 tools over it. An agent can inspect and edit scenes, manage prefabs, compile scripts, press Play and export the game.</p>
+  <section class="agent" id="agents">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Let an AI agent build with you</h2>
+        <p>The editor runs a local bridge, and a zero-dependency Node.js MCP server exposes 19 tools over it. An agent
+          can inspect and edit scenes, manage prefabs, compile scripts, press Play and export the game.</p>
+      </div>
+      <div class="groups">
+        <div>
+          <h3>Editor</h3>
+          <ul>
+            <li>heron_launch_editor</li>
+            <li>heron_get_status</li>
+            <li>heron_set_view_mode</li>
+            <li>heron_play_scene</li>
+            <li>heron_stop_scene</li>
+            <li>heron_compile_scripts</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Scenes</h3>
+          <ul>
+            <li>heron_new_scene</li>
+            <li>heron_open_scene</li>
+            <li>heron_save_scene</li>
+            <li>heron_list_entities</li>
+            <li>heron_list_scripts</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Entities</h3>
+          <ul>
+            <li>heron_create_entity</li>
+            <li>heron_delete_entity</li>
+            <li>heron_select_entity</li>
+            <li>heron_set_transform</li>
+            <li>heron_add_or_update_component</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Prefabs and export</h3>
+          <ul>
+            <li>heron_save_prefab</li>
+            <li>heron_instantiate_prefab</li>
+            <li>heron_export_game</li>
+          </ul>
+        </div>
+      </div>
+      <p class="endpoint">Bridge: http://127.0.0.1:45123<br>Server: tools/heron-mcp-server.mjs (Node.js 18+)</p>
     </div>
-    <div class="groups">
-      <div><h3>Editor</h3><ul><li>heron_launch_editor</li><li>heron_get_status</li><li>heron_set_view_mode</li><li>heron_play_scene</li><li>heron_stop_scene</li><li>heron_compile_scripts</li></ul></div>
-      <div><h3>Scenes</h3><ul><li>heron_new_scene</li><li>heron_open_scene</li><li>heron_save_scene</li><li>heron_list_entities</li><li>heron_list_scripts</li></ul></div>
-      <div><h3>Entities</h3><ul><li>heron_create_entity</li><li>heron_delete_entity</li><li>heron_select_entity</li><li>heron_set_transform</li><li>heron_add_or_update_component</li></ul></div>
-      <div><h3>Prefabs and export</h3><ul><li>heron_save_prefab</li><li>heron_instantiate_prefab</li><li>heron_export_game</li></ul></div>
-    </div>
-    <p class="endpoint">Bridge: http://127.0.0.1:45123<br>Server: tools/heron-mcp-server.mjs (Node.js 18+)</p>
-  </div>
-</section>
+  </section>
 
-<section id="showcase">
-  <div class="wrap rally">
-    <div>
-      <h2>Try the Off-Road Rally scene</h2>
-      <p style="margin-top:1.25rem">The included showcase is a full small game: tilt the car with the terrain, hit boost pads and chase your best lap. It saves your best lap and score between runs.</p>
+  <section id="showcase">
+    <div class="wrap rally">
+      <div>
+        <h2>Try the Off-Road Rally scene</h2>
+        <p style="margin-top:1.25rem">The included showcase is a full small game: tilt the car with the terrain, hit
+          boost pads and chase your best lap. It saves your best lap and score between runs.</p>
+      </div>
+      <div class="stats">
+        <div><span>Scene</span><span>assets/scenes/RallyGame.heron</span></div>
+        <div><span>Vehicle</span><span>car_controller.lua</span></div>
+        <div><span>Camera</span><span>Chase, Wide and Hood, toggled with C</span></div>
+        <div><span>Audio</span><span>proximity_audio.lua</span></div>
+      </div>
     </div>
-    <div class="stats">
-      <div><span>Scene</span><span>assets/scenes/RallyGame.heron</span></div>
-      <div><span>Vehicle</span><span>car_controller.lua</span></div>
-      <div><span>Camera</span><span>Chase, Wide and Hood, toggled with C</span></div>
-      <div><span>Audio</span><span>proximity_audio.lua</span></div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section class="build" id="build">
-  <div class="wrap">
-    <div class="intro">
-      <h2>Build it from source</h2>
-      <p>Clone the repository, configure with CMake and Ninja, then build all five targets. The full walkthrough, including Qt deployment, is in the README.</p>
-    </div>
-    <div class="cmdwrap">
-      <button class="copy" type="button" data-copy>Copy</button>
-<pre id="cmd"><code>git clone https://github.com/Hello-Mirage/Heron-Engine.git
+  <section class="build" id="build">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Build it from source</h2>
+        <p>Clone the repository, configure with CMake and Ninja, then build all five targets. The full walkthrough,
+          including Qt deployment, is in the README.</p>
+      </div>
+      <div class="cmdwrap">
+        <button class="copy" type="button" data-copy>Copy</button>
+        <pre id="cmd"><code>git clone https://github.com/Hello-Mirage/Heron-Engine.git
 cd Heron-Engine
 
 cmake -B build-mingw -G Ninja `
@@ -311,116 +853,122 @@ cmake -B build-mingw -G Ninja `
   "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
 
 cmake --build build-mingw --target Heron GameProject HeronEditor HeronLauncher HeronRuntime</code></pre>
+      </div>
+      <div class="req" aria-label="Requirements">
+        <span>Windows 10/11 x64</span><span>CMake 3.20+</span><span>Qt 6</span><span>MinGW-w64 + Ninja, or
+          MSVC</span><span>Vulkan SDK</span><span>Node.js 18+ for MCP</span>
+      </div>
     </div>
-    <div class="req" aria-label="Requirements">
-      <span>Windows 10/11 x64</span><span>CMake 3.20+</span><span>Qt 6</span><span>MinGW-w64 + Ninja, or MSVC</span><span>Vulkan SDK</span><span>Node.js 18+ for MCP</span>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Like where it’s going? Star it.</h2>
+      <div class="cta">
+        <a class="btn btn-star" href="https://github.com/Hello-Mirage/Heron-Engine" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z" />
+          </svg>
+          Star on GitHub<span class="count" data-count></span>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Hello-Mirage/Heron-Engine#readme" target="_blank"
+          rel="noopener">Read the README</a>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="final">
-  <div class="wrap">
-    <h2>Like where it’s going? Star it.</h2>
-    <div class="cta">
-      <a class="btn btn-star" href="https://github.com/Hello-Mirage/Heron-Engine" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z"/></svg>
-        Star on GitHub<span class="count" data-count></span>
-      </a>
-      <a class="btn btn-ghost" href="https://github.com/Hello-Mirage/Heron-Engine#readme" target="_blank" rel="noopener">Read the README</a>
+  <footer>
+    <div class="wrap">
+      <span>Heron Engine is licensed under the GNU GPL v3.0.</span>
+      <a href="https://github.com/Hello-Mirage/Heron-Engine" target="_blank"
+        rel="noopener">github.com/Hello-Mirage/Heron-Engine</a>
     </div>
-  </div>
-</section>
+  </footer>
 
-<footer>
-  <div class="wrap">
-    <span>Heron Engine is licensed under the GNU GPL v3.0.</span>
-    <a href="https://github.com/Hello-Mirage/Heron-Engine" target="_blank" rel="noopener">github.com/Hello-Mirage/Heron-Engine</a>
-  </div>
-</footer>
+  <script>
+    /* GitHub star count (hidden if the request fails) */
+    (function () {
+      try {
+        fetch('https://api.github.com/repos/Hello-Mirage/Heron-Engine').then(function (r) { return r.ok ? r.json() : null }).then(function (d) {
+          if (!d || typeof d.stargazers_count !== 'number') return;
+          document.querySelectorAll('[data-count]').forEach(function (el) { el.textContent = d.stargazers_count.toLocaleString() });
+        }).catch(function () { });
+      } catch (e) { }
+    })();
 
-<script>
-/* GitHub star count (hidden if the request fails) */
-(function(){
-  try{
-    fetch('https://api.github.com/repos/Hello-Mirage/Heron-Engine').then(function(r){return r.ok?r.json():null}).then(function(d){
-      if(!d||typeof d.stargazers_count!=='number')return;
-      document.querySelectorAll('[data-count]').forEach(function(el){el.textContent=d.stargazers_count.toLocaleString()});
-    }).catch(function(){});
-  }catch(e){}
-})();
-
-/* Script tabs */
-(function(){
-  var tabs=document.querySelectorAll('.tab');
-  tabs.forEach(function(t){
-    t.addEventListener('click',function(){
-      tabs.forEach(function(o){
-        var on=o===t;
-        o.setAttribute('aria-selected',on);
-        document.getElementById(o.getAttribute('aria-controls')).hidden=!on;
+    /* Script tabs */
+    (function () {
+      var tabs = document.querySelectorAll('.tab');
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          tabs.forEach(function (o) {
+            var on = o === t;
+            o.setAttribute('aria-selected', on);
+            document.getElementById(o.getAttribute('aria-controls')).hidden = !on;
+          });
+        });
       });
-    });
-  });
-})();
+    })();
 
-/* Copy build commands */
-(function(){
-  var b=document.querySelector('[data-copy]');
-  b.addEventListener('click',function(){
-    var text=document.getElementById('cmd').innerText;
-    var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1600)};
-    if(navigator.clipboard){navigator.clipboard.writeText(text).then(done,function(){})}
-  });
-})();
+    /* Copy build commands */
+    (function () {
+      var b = document.querySelector('[data-copy]');
+      b.addEventListener('click', function () {
+        var text = document.getElementById('cmd').innerText;
+        var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy' }, 1600) };
+        if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done, function () { }) }
+      });
+    })();
 
-/* Hero viewport: wireframe heightfield with a transform gizmo */
-(function(){
-  var cv=document.getElementById('vp'),ctx=cv.getContext('2d');
-  var cs=getComputedStyle(document.documentElement);
-  var C={bg:cs.getPropertyValue('--mist').trim(),line:cs.getPropertyValue('--reed').trim(),water:cs.getPropertyValue('--water').trim(),beak:cs.getPropertyValue('--beak').trim()};
-  var N=34,W=cv.width,H=cv.height;
-  function h(x,z,t){return .55*Math.sin(x*1.7+t*.4)*Math.cos(z*1.3)+.3*Math.sin(x*3.1+z*2.3)+.22*Math.cos(z*2.1-t*.3)}
-  function draw(t){
-    ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
-    var th=Math.sin(t*.25)*.45,cos=Math.cos(th),sin=Math.sin(th),f=W*.78,D=3.1,cy=H*.22,camH=2.5;
-    function P(i,j){
-      var x=(i/N-.5)*5,z=(j/N-.5)*5,y=h(x,z,t);
-      var xr=x*cos-z*sin,zr=x*sin+z*cos;
-      var d=zr+D+2.6;
-      return [W/2+xr*f/d,cy+(camH-y*.8)*f/d*.82,y,d];
-    }
-    for(var j=0;j<N;j++){
-      var a=[],b=[];
-      for(var i=0;i<=N;i++){a.push(P(i,j));b.push(P(i,j+1))}
-      ctx.beginPath();ctx.moveTo(a[0][0],a[0][1]);
-      for(i=1;i<=N;i++)ctx.lineTo(a[i][0],a[i][1]);
-      for(i=N;i>=0;i--)ctx.lineTo(b[i][0],b[i][1]);
-      ctx.closePath();
-      var lvl=(a[N>>1][2]+1)/2;
-      ctx.fillStyle=lvl<.28?C.water:C.bg;ctx.fill();
-      ctx.strokeStyle=C.line;ctx.globalAlpha=.35+.5*(j/N);ctx.lineWidth=1.2;ctx.stroke();
-      ctx.globalAlpha=.35+.5*(j/N);
-      ctx.beginPath();
-      for(i=0;i<=N;i+=1){ctx.moveTo(a[i][0],a[i][1]);ctx.lineTo(b[i][0],b[i][1])}
-      ctx.stroke();ctx.globalAlpha=1;
-    }
-    /* gizmo at centre */
-    var o=P(N/2,N/2+3),L=70;
-    var ax=[[L*cos,L*sin*.35,'#C8453B'],[0,-L,'#3C9A5B'],[-L*sin,L*cos*.35,'#3B6FC8']];
-    ctx.lineWidth=4;ctx.lineCap='round';
-    ax.forEach(function(a){
-      ctx.strokeStyle=a[2];ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(o[0]+a[0],o[1]+a[1]);ctx.stroke();
-      ctx.fillStyle=a[2];ctx.beginPath();ctx.arc(o[0]+a[0],o[1]+a[1],7,0,6.3);ctx.fill();
-    });
-    ctx.fillStyle=C.beak;ctx.strokeStyle=C.line;ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(o[0],o[1],9,0,6.3);ctx.fill();ctx.stroke();
-  }
-  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(still){draw(1.2);return}
-  var start=performance.now(),vis=true;
-  new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(cv);
-  (function loop(now){if(vis)draw((now-start)/1000);requestAnimationFrame(loop)})(start);
-})();
-</script>
+    /* Hero viewport: wireframe heightfield with a transform gizmo */
+    (function () {
+      var cv = document.getElementById('vp'), ctx = cv.getContext('2d');
+      var cs = getComputedStyle(document.documentElement);
+      var C = { bg: cs.getPropertyValue('--mist').trim(), line: cs.getPropertyValue('--reed').trim(), water: cs.getPropertyValue('--water').trim(), beak: cs.getPropertyValue('--beak').trim() };
+      var N = 34, W = cv.width, H = cv.height;
+      function h(x, z, t) { return .55 * Math.sin(x * 1.7 + t * .4) * Math.cos(z * 1.3) + .3 * Math.sin(x * 3.1 + z * 2.3) + .22 * Math.cos(z * 2.1 - t * .3) }
+      function draw(t) {
+        ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+        var th = Math.sin(t * .25) * .45, cos = Math.cos(th), sin = Math.sin(th), f = W * .78, D = 3.1, cy = H * .22, camH = 2.5;
+        function P(i, j) {
+          var x = (i / N - .5) * 5, z = (j / N - .5) * 5, y = h(x, z, t);
+          var xr = x * cos - z * sin, zr = x * sin + z * cos;
+          var d = zr + D + 2.6;
+          return [W / 2 + xr * f / d, cy + (camH - y * .8) * f / d * .82, y, d];
+        }
+        for (var j = 0; j < N; j++) {
+          var a = [], b = [];
+          for (var i = 0; i <= N; i++) { a.push(P(i, j)); b.push(P(i, j + 1)) }
+          ctx.beginPath(); ctx.moveTo(a[0][0], a[0][1]);
+          for (i = 1; i <= N; i++)ctx.lineTo(a[i][0], a[i][1]);
+          for (i = N; i >= 0; i--)ctx.lineTo(b[i][0], b[i][1]);
+          ctx.closePath();
+          var lvl = (a[N >> 1][2] + 1) / 2;
+          ctx.fillStyle = lvl < .28 ? C.water : C.bg; ctx.fill();
+          ctx.strokeStyle = C.line; ctx.globalAlpha = .35 + .5 * (j / N); ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.globalAlpha = .35 + .5 * (j / N);
+          ctx.beginPath();
+          for (i = 0; i <= N; i += 1) { ctx.moveTo(a[i][0], a[i][1]); ctx.lineTo(b[i][0], b[i][1]) }
+          ctx.stroke(); ctx.globalAlpha = 1;
+        }
+        /* gizmo at centre */
+        var o = P(N / 2, N / 2 + 3), L = 70;
+        var ax = [[L * cos, L * sin * .35, '#C8453B'], [0, -L, '#3C9A5B'], [-L * sin, L * cos * .35, '#3B6FC8']];
+        ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ax.forEach(function (a) {
+          ctx.strokeStyle = a[2]; ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(o[0] + a[0], o[1] + a[1]); ctx.stroke();
+          ctx.fillStyle = a[2]; ctx.beginPath(); ctx.arc(o[0] + a[0], o[1] + a[1], 7, 0, 6.3); ctx.fill();
+        });
+        ctx.fillStyle = C.beak; ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(o[0], o[1], 9, 0, 6.3); ctx.fill(); ctx.stroke();
+      }
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (still) { draw(1.2); return }
+      var start = performance.now(), vis = true;
+      new IntersectionObserver(function (e) { vis = e[0].isIntersecting }).observe(cv);
+      (function loop(now) { if (vis) draw((now - start) / 1000); requestAnimationFrame(loop) })(start);
+    })();
+  </script>
 </body>
+
 </html>
